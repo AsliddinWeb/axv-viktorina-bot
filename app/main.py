@@ -20,7 +20,22 @@ ALLOWED = ["message", "callback_query", "poll_answer"]
 
 
 def make_bot(session=None) -> Bot:
+    if not config.BOT_TOKEN or ":" not in config.BOT_TOKEN:
+        raise SystemExit("BOT_TOKEN .env faylida yo'q yoki noto'g'ri (masalan: 123456789:AAE...)")
     return Bot(config.BOT_TOKEN, session=session, default=DefaultBotProperties(parse_mode="HTML"))
+
+
+async def keep_webhook(b: Bot):
+    """Webhook'ni o'rnatadi; domen/HTTPS hali tayyor bo'lmasa, ilova yiqilmaydi, 1 daqiqadan keyin qayta uradi."""
+    url = config.BASE_URL + config.WEBHOOK_PATH
+    while True:
+        try:
+            await b.set_webhook(url, secret_token=config.WEBHOOK_SECRET or None, allowed_updates=ALLOWED)
+            log.info("Webhook: %s", url)
+            return
+        except Exception as e:  # noqa: BLE001
+            log.warning("Webhook o'rnatilmadi (%s): %s. 60 soniyadan keyin qayta uriniladi", url, e)
+            await asyncio.sleep(60)
 
 
 def create_app(bot: Bot | None = None, setup_webhook: bool = True) -> FastAPI:
@@ -41,12 +56,11 @@ def create_app(bot: Bot | None = None, setup_webhook: bool = True) -> FastAPI:
             await b.delete_webhook(drop_pending_updates=False)
             task = asyncio.create_task(dp.start_polling(b, allowed_updates=ALLOWED, handle_signals=False))
         elif setup_webhook:
-            url = config.BASE_URL + config.WEBHOOK_PATH
-            await b.set_webhook(url, secret_token=config.WEBHOOK_SECRET or None, allowed_updates=ALLOWED)
-            log.info("Webhook: %s", url)
+            task = asyncio.create_task(keep_webhook(b))
         yield
         if task:
-            await dp.stop_polling()
+            if config.MODE == "polling":
+                await dp.stop_polling()
             task.cancel()
         await b.db.close()
         await b.session.close()
