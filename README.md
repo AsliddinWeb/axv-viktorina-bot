@@ -12,10 +12,9 @@ O‘quvchilar yakuniy imtihonga mustaqil tayyorlanishi uchun Telegram bot.
 
 1. `/start` → **guruh** (tugmalar) → **ism familiya** → **kontakt** (tugma orqali, faqat o‘z raqami).
 2. Menyu: **📝 Test ishlash** (ustida, keng), pastida **👤 Profil | 📊 Natijalarim**.
-3. Test turlari:
-   - 🎯 **Namunaviy imtihon** — 25 savol, namuna PDF dagi tartib va darajalar bilan (har biri 3 ball, jami 75).
-   - 🟢 / 🟡 / 🔴 — tanlangan darajadan 10 savol.
-   - 📚 **Hafta bo‘yicha** — 1–12-haftadan 20 savol.
+3. **📝 Test ishlash** bosilganda menyusiz, darhol yakuniy imtihon namunasidek **aralash test** boshlanadi:
+   25 savol, turli mavzu va darajalar namuna PDF dagi tartibda (har biri 3 ball, jami 75).
+   Savollar har safar yangidan tanlanadi. Tugallanmagan test bo‘lsa: “Davom ettirish” yoki “Yangi test”.
 4. Har savol tepasida: `3/25 · 🟡 O‘rta (medium)` va mavzu nomi. Javobdan keyin “✅ To‘g‘ri!” yoki
    “❌ Xato. To‘g‘ri javob: …”, oxirida ball, baho (86/71/56 chegaralari), darajalar bo‘yicha natija va
    **takrorlash kerak bo‘lgan mavzular**, Telegram xabar effekti bilan.

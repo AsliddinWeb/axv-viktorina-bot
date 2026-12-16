@@ -95,9 +95,8 @@ def test_full_flow():
         kb = json.loads(s.calls[-1][1]["reply_markup"])["keyboard"]
         assert [[b["text"] for b in r] for r in kb] == [["📝 Test ishlash"], ["👤 Profil", "📊 Natijalarim"]]
 
-        post(msg("📝 Test ishlash")); assert "Test turini" in last()
         n0 = len(s.calls)
-        post(cb("t:exam"))
+        post(msg("📝 Test ishlash"))  # menyusiz, darhol namunaviy aralash test
         polls = [d for n, d in s.calls[n0:] if n == "SendPoll"]
         assert len(polls) == 1
         p = polls[0]
@@ -125,17 +124,14 @@ def test_full_flow():
         assert any(d.get("message_effect_id") for n, d in s.calls if n == "SendMessage")
         assert sum(n == "SendPoll" for n, _ in s.calls) == 25
 
-        # daraja va hafta bo'yicha
-        for data, total in (("t:lv:medium_plus", 10), ("t:w:9", 20)):
-            post(msg("📝 Test ishlash")); post(cb(data))
-            p = [d for n, d in s.calls if n == "SendPoll"][-1]
-            assert p["question"].startswith(f"1/{total} ·"), p["question"]
-            if data == "t:lv:medium_plus":
-                assert "(medium_plus)" in p["question"]
+        # yangi test: savollar yana 25 ta, aralash darajalar; 1 ta javobdan keyin davom ettirish
+        post(msg("📝 Test ishlash"))
+        p = [d for n, d in s.calls if n == "SendPoll"][-1]
+        assert p["question"].startswith("1/25 ·"), p["question"]
         post(answer(_poll_ids(s)[-1], 0))
-        post(msg("📝 Test ishlash")); assert "davom ettirish" in s.calls[-1][1]["reply_markup"]
+        post(msg("📝 Test ishlash")); assert "Davom ettirish" in s.calls[-1][1]["reply_markup"]
         post(cb("t:resume")); assert [n for n, _ in s.calls][-1] == "SendPoll"
-        assert s.calls[-1][1]["question"].startswith("2/20 ·")
+        assert s.calls[-1][1]["question"].startswith("2/25 ·")
         post(msg("⏹ Testni yakunlash")); assert "to‘xtatildi" in last()
 
         post(msg("📊 Natijalarim")); r = last()

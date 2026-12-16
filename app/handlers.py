@@ -90,7 +90,7 @@ async def reg_phone(m: Message, state: FSMContext, bot: Bot):
     await state.clear()
     await m.answer("🎉")
     await m.answer(f"Tayyor, <b>{esc(d['name'])}</b>! Siz ro‘yxatdan o‘tdingiz.\n\n"
-                   "📝 <b>Test ishlash</b> — savollar Oson, O‘rta va O‘rta+ darajada.\n"
+                   "📝 <b>Test ishlash</b> — yakuniy imtihon namunasidek aralash 25 savol (🟢 Oson, 🟡 O‘rta, 🔴 O‘rta+).\n"
                    "📊 <b>Natijalarim</b> — qaysi mavzuni takrorlash kerakligini ko‘rsatadi.",
                    reply_markup=ui.main_menu())
 
@@ -113,67 +113,48 @@ async def require_user(m: Message, state: FSMContext, bot: Bot):
 async def menu_test(m: Message, state: FSMContext, bot: Bot):
     if not await require_user(m, state, bot):
         return
-    db, bank = deps(bot)
-    active = await db.active_attempt(m.from_user.id)
-    await m.answer("<b>Test turini tanlang</b>\n\n"
-                   "🎯 <b>Namunaviy imtihon</b> — yakuniy imtihon namunasi tartibida, 25 savol (har biri 3 ball).\n"
-                   "🟢🟡🔴 <b>Daraja bo‘yicha</b> — 10 savol, hisobli savollar har safar yangi sonlar bilan.\n"
-                   "📚 <b>Hafta bo‘yicha</b> — tanlangan hafta mavzularidan 20 savol.\n\n"
-                   f"Bazada {len(bank.questions)} ta savol bor.", reply_markup=ui.modes_kb(bool(active)))
-
-
-@router.callback_query(F.data == "t:weeks")
-async def cb_weeks(c: CallbackQuery):
-    text = "<b>Haftani tanlang:</b>\n" + "\n".join(f"{i}. {t}" for i, t in enumerate(ui.WEEKS, 1))
-    await c.message.edit_text(text, reply_markup=ui.weeks_kb())
-    await c.answer()
-
-
-@router.callback_query(F.data == "t:back")
-async def cb_back(c: CallbackQuery, bot: Bot):
     db, _ = deps(bot)
-    await c.message.edit_text("<b>Test turini tanlang</b>",
-                              reply_markup=ui.modes_kb(bool(await db.active_attempt(c.from_user.id))))
-    await c.answer()
+    a = await db.active_attempt(m.from_user.id)
+    if a and a["answered"] > 0:
+        await m.answer(f"Sizda tugallanmagan test bor: {a['answered']}/{a['total']} savol bajarilgan.",
+                       reply_markup=ui.resume_kb())
+        return
+    await start_exam(bot, m.from_user.id)
 
 
-@router.callback_query(F.data.startswith("t:"))
-async def cb_start_test(c: CallbackQuery, bot: Bot):
-    db, bank = deps(bot)
+@router.callback_query(F.data.in_({"t:resume", "t:new"}))
+async def cb_test(c: CallbackQuery, bot: Bot):
+    db, _ = deps(bot)
     uid = c.from_user.id
     if not await db.get_user(uid):
         await c.answer("Avval /start bosib ro‘yxatdan o‘ting", show_alert=True)
         return
-    part = c.data.split(":")
-    if part[1] == "resume":
-        a = await db.active_attempt(uid)
-        await c.answer()
-        if not a:
-            await c.message.answer("Davom ettiriladigan test yo‘q.", reply_markup=ui.main_menu())
-            return
-        await c.message.answer(f"▶️ Davom etamiz: {a['answered']}/{a['total']} savol bajarilgan.",
-                               reply_markup=ui.test_menu_kb())
-        await ask(bot, a["id"], a["answered"], uid)
-        return
-    if part[1] == "exam":
-        mode, title, qs, pts = "exam", MODE_TITLES["exam"], bank.exam(), 3
-    elif part[1] == "lv":
-        mode, title, qs, pts = part[2], MODE_TITLES[part[2]], bank.by_level(part[2]), 1
-    else:
-        w = int(part[2])
-        mode, title, qs, pts = f"week{w}", f"📚 {w}-hafta: {ui.WEEKS[w - 1]}", bank.by_week(w), 1
-    await db.cancel_active(uid)
-    aid = await db.create_attempt(uid, mode, title, qs, pts)
-    await c.answer("Omad! 🍀")
+    await c.answer()
     try:
         await c.message.edit_reply_markup(reply_markup=None)
     except TelegramBadRequest:
         pass
+    a = await db.active_attempt(uid)
+    if c.data == "t:resume" and a:
+        await c.message.answer(f"▶️ Davom etamiz: {a['answered']}/{a['total']} savol bajarilgan.",
+                               reply_markup=ui.test_menu_kb())
+        await ask(bot, a["id"], a["answered"], uid)
+        return
+    await start_exam(bot, uid)
+
+
+async def start_exam(bot: Bot, uid: int):
+    """Namunaviy imtihon tartibida aralash test: 25 savol, turli mavzu va darajalar."""
+    db, bank = deps(bot)
+    qs = bank.exam()
+    await db.cancel_active(uid)
+    aid = await db.create_attempt(uid, "exam", MODE_TITLES["exam"], qs, 3)
     lv = {k: sum(q.level == k for q in qs) for k in ORDER}
-    await c.message.answer(
-        f"<b>{esc(title)}</b>\n{len(qs)} ta savol: " + " · ".join(f"{LEVELS[k][0]} {v}" for k, v in lv.items() if v) +
-        "\n\nVariantni tanlang — to‘g‘ri yoki xato ekanini darhol ko‘rasiz. "
-        "Javobdan keyin izoh 💡 ham chiqadi.", reply_markup=ui.test_menu_kb())
+    await bot.send_message(
+        uid, f"<b>{MODE_TITLES['exam']}</b> 🍀\n{len(qs)} ta savol, har biri 3 ball (jami 75): " +
+        " · ".join(f"{LEVELS[k][0]} {v}" for k, v in lv.items() if v) +
+        "\n\nSavollar har safar yangidan tanlanadi. Variantni tanlang — to‘g‘ri yoki xato ekanini darhol "
+        "ko‘rasiz, keyin izoh 💡 chiqadi.", reply_markup=ui.test_menu_kb())
     await ask(bot, aid, 0, uid)
 
 
