@@ -37,8 +37,16 @@ docker compose logs -f bot                       # "Webhook: https://axvbot.neon
 Caddy ikkala domen uchun HTTPS sertifikatini o‘zi oladi. Bot ishga tushganda webhook’ni o‘zi o‘rnatadi
 (`https://axvbot.neonsoft.uz/webhook`, maxfiy token bilan). Tekshirish: `https://axvbot.neonsoft.uz/` → `{"ok":true,...}`.
 
-**Serverda allaqachon nginx bo‘lsa**: `docker-compose.yml` dan `caddy` xizmatini olib tashlang, `bot` ga
-`ports: ["127.0.0.1:8000:8000"]` qo‘shing va nginx’da ikkala domen uchun `proxy_pass http://127.0.0.1:8000;` yozing.
+**Serverda allaqachon nginx bo‘lsa** (80/443 band): Caddy ishlatilmaydi.
+
+```bash
+docker compose -f docker-compose.nginx.yml up -d --build      # bot 127.0.0.1:8095 da
+cp deploy/nginx.conf /etc/nginx/sites-available/axvbot.neonsoft.uz
+ln -s /etc/nginx/sites-available/axvbot.neonsoft.uz /etc/nginx/sites-enabled/
+nginx -t && systemctl reload nginx
+certbot --nginx -d axvbot.neonsoft.uz -d www.axvbot.neonsoft.uz
+docker compose -f docker-compose.nginx.yml restart bot        # webhook HTTPS bilan qayta o'rnatiladi
+```
 
 **Kompyuterda sinash** (domensiz): `.env` da `MODE=polling` qiling va `docker compose up bot` ni ishga tushiring.
 
