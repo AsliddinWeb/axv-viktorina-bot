@@ -82,6 +82,8 @@ def test_full_flow():
         assert json.loads(s.calls[0][1]["allowed_updates"]) == ["message", "callback_query", "poll_answer"]
         last = lambda: s.calls[-1][1].get("text", "")
         post(msg("/start")); assert "Guruhingizni" in last()
+        kbg = [b["text"] for row in json.loads(s.calls[-1][1]["reply_markup"])["keyboard"] for b in row]
+        assert kbg == ["Toq 15:00 - 16:20", "Toq 16:30-17:50", "Juft 15:00 - 16:20", "Juft 16:30-17:50", "Boshqa"], kbg
         post(msg("3-guruh")); assert "tugmalardan" in last()
         post(msg("Toq 15:00 - 16:20")); assert "Ism va familiyangizni" in last()
         post(msg("vali")); assert "bo‘sh joy" in last()
