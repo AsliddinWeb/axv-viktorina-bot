@@ -1,0 +1,4 @@
+axvbot.neonsoft.uz, www.axvbot.neonsoft.uz {
+	encode gzip
+	reverse_proxy bot:8000
+}

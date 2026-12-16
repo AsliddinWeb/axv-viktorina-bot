@@ -1,0 +1,28 @@
+services:
+  bot:
+    build: .
+    env_file: .env
+    volumes:
+      - botdata:/data          # SQLite baza (o'quvchilar va natijalar)
+    restart: unless-stopped
+    expose:
+      - "8000"
+
+  # HTTPS: axvbot.neonsoft.uz va www.axvbot.neonsoft.uz uchun sertifikatni o'zi oladi
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - bot
+    restart: unless-stopped
+
+volumes:
+  botdata:
+  caddy_data:
+  caddy_config:
