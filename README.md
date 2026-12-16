@@ -40,7 +40,7 @@ Caddy ikkala domen uchun HTTPS sertifikatini o‘zi oladi. Bot ishga tushganda w
 **Serverda allaqachon nginx bo‘lsa** (80/443 band): Caddy ishlatilmaydi.
 
 ```bash
-docker compose -f docker-compose.nginx.yml up -d --build      # bot 127.0.0.1:8095 da
+docker compose -f docker-compose.nginx.yml up -d --build      # bot 127.0.0.1:8197 da
 cp deploy/nginx.conf /etc/nginx/sites-available/axvbot.neonsoft.uz
 ln -s /etc/nginx/sites-available/axvbot.neonsoft.uz /etc/nginx/sites-enabled/
 nginx -t && systemctl reload nginx

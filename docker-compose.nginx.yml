@@ -1,4 +1,4 @@
-# Serverda nginx bor bo'lsa: Caddy'siz, bot faqat 127.0.0.1:8095 da (tashqaridan ko'rinmaydi)
+# Serverda nginx bor bo'lsa: Caddy'siz, bot faqat 127.0.0.1:8197 da (BOT_PORT bilan o‘zgartiriladi) (tashqaridan ko'rinmaydi)
 #   docker compose -f docker-compose.nginx.yml up -d --build
 services:
   bot:
@@ -7,7 +7,7 @@ services:
     volumes:
       - botdata:/data
     ports:
-      - "127.0.0.1:8095:8000"
+      - "127.0.0.1:${BOT_PORT:-8197}:8000"
     restart: unless-stopped
 
 volumes:
