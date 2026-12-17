@@ -309,6 +309,34 @@ async def results(m: Message, state: FSMContext, bot: Bot):
     await m.answer("\n".join(lines), reply_markup=ui.main_menu())
 
 
+@router.message(F.text == ui.BTN_RATING)
+async def rating(m: Message, state: FSMContext, bot: Bot):
+    if not await require_user(m, state, bot):
+        return
+    db, _ = deps(bot)
+    rows = await db.rating()
+    if not rows:
+        await m.answer("🏆 Reyting hali bo‘sh. Birinchi bo‘lib testni oxirigacha ishlang!", reply_markup=ui.main_menu())
+        return
+    medal = {1: "🥇", 2: "🥈", 3: "🥉"}
+    lines = ["🏆 <b>Reyting</b> — eng ko‘p test ishlaganlar", "<i>Faqat oxirigacha ishlangan testlar hisoblanadi</i>", ""]
+    me = None
+    for i, r in enumerate(rows, 1):
+        if r["id"] == m.from_user.id:
+            me = (i, r)
+        if i <= 20:
+            name = f"<b>{esc(r['full_name'])}</b>" if r["id"] == m.from_user.id else esc(r["full_name"])
+            lines.append(f"{medal.get(i, f'{i}.')} {name} · {esc(r['grp'])}\n"
+                         f"      📝 {r['n']} ta test · o‘rtacha {r['avg']:.0f}% · eng yaxshi {r['best_pts']}/{r['max_pts']} ball")
+    lines.append("")
+    if me:
+        i, r = me
+        lines.append(f"📍 Siz <b>{i}-o‘rindasiz</b> ({len(rows)} o‘quvchidan): {r['n']} ta test, o‘rtacha {r['avg']:.0f}%")
+    else:
+        lines.append("📍 Siz hali reytingda yo‘qsiz — testni oxirigacha ishlang!")
+    await m.answer("\n".join(lines), reply_markup=ui.main_menu())
+
+
 # ============================================================ o'qituvchi (admin)
 def is_admin(m: Message):
     return m.from_user.id in config.ADMIN_IDS

@@ -18,8 +18,9 @@ O‘quvchilar yakuniy imtihonga mustaqil tayyorlanishi uchun Telegram bot.
 4. Har savol tepasida: `3/25 · 🟡 O‘rta (medium)` va mavzu nomi. Javobdan keyin “✅ To‘g‘ri!” yoki
    “❌ Xato. To‘g‘ri javob: …”, oxirida ball, baho (86/71/56 chegaralari), darajalar bo‘yicha natija va
    **takrorlash kerak bo‘lgan mavzular**, Telegram xabar effekti bilan.
-5. **Natijalarim** — o‘rtacha va eng yaxshi natija, darajalar bo‘yicha aniqlik, eng ko‘p xato qilingan mavzular, oxirgi 10 ta test.
-6. O‘qituvchi (`ADMIN_IDS`): `/stat` — guruhlar statistikasi, `/export` — barcha natijalar CSV (Excel’da ochiladi).
+5. **🏆 Reyting** (pastki tugma) — eng ko‘p test ishlaganlar: ism familiya, guruh, testlar soni, o‘rtacha va eng yaxshi natija, o‘quvchining o‘z o‘rni.
+6. **Natijalarim** — o‘rtacha va eng yaxshi natija, darajalar bo‘yicha aniqlik, eng ko‘p xato qilingan mavzular, oxirgi 10 ta test.
+7. O‘qituvchi (`ADMIN_IDS`): `/stat` — guruhlar statistikasi, `/export` — barcha natijalar CSV (Excel’da ochiladi).
 
 ## Serverga o‘rnatish
 

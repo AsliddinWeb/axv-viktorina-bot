@@ -93,7 +93,7 @@ def test_full_flow():
         post(msg(contact={"phone_number": "998901234567", "first_name": "Vali", "user_id": UID}))
         assert "ro‘yxatdan o‘tdingiz" in last() and "Aliyev Vali" in last()
         kb = json.loads(s.calls[-1][1]["reply_markup"])["keyboard"]
-        assert [[b["text"] for b in r] for r in kb] == [["📝 Test ishlash"], ["👤 Profil", "📊 Natijalarim"]]
+        assert [[b["text"] for b in r] for r in kb] == [["📝 Test ishlash"], ["👤 Profil", "📊 Natijalarim"], ["🏆 Reyting"]]
 
         n0 = len(s.calls)
         post(msg("📝 Test ishlash"))  # menyusiz, darhol namunaviy aralash test
@@ -136,6 +136,9 @@ def test_full_flow():
 
         post(msg("📊 Natijalarim")); r = last()
         assert "Natijalarim" in r and "Testlar: <b>2</b>" in r and "Darajalar" in r, r
+        post(msg("🏆 Reyting")); r = last()
+        assert "🥇 <b>Aliyev Vali</b> · Toq 15:00 - 16:20" in r and "1 ta test" in r and f"{right * 3}/75 ball" in r, r
+        assert "1-o‘rindasiz" in r, r
         post(msg("👤 Profil")); r = last()
         assert "Aliyev Vali" in r and "Toq 15:00 - 16:20" in r and "+998901234567" in r
         post(msg("/stat")); assert "Pastdagi menyudan" in last()  # admin emas

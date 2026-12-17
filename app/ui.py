@@ -5,6 +5,7 @@ from aiogram.types import (InlineKeyboardButton as IB, InlineKeyboardMarkup, Key
 BTN_TEST = "📝 Test ishlash"
 BTN_PROFILE = "👤 Profil"
 BTN_RESULTS = "📊 Natijalarim"
+BTN_RATING = "🏆 Reyting"
 BTN_STOP = "⏹ Testni yakunlash"
 BTN_CONTACT = "📱 Kontaktni yuborish"
 
@@ -16,7 +17,8 @@ REMOVE = ReplyKeyboardRemove()
 
 
 def main_menu():
-    return ReplyKeyboardMarkup(keyboard=[[KB(text=BTN_TEST)], [KB(text=BTN_PROFILE), KB(text=BTN_RESULTS)]],
+    return ReplyKeyboardMarkup(keyboard=[[KB(text=BTN_TEST)], [KB(text=BTN_PROFILE), KB(text=BTN_RESULTS)],
+                                         [KB(text=BTN_RATING)]],
                                resize_keyboard=True, input_field_placeholder="Bo‘limni tanlang")
 
 

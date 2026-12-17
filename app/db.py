@@ -123,6 +123,13 @@ class DB:
         return await self.all("""SELECT * FROM attempts WHERE user_id=? AND status IN ('finished','stopped')
             AND answered > 0 ORDER BY id DESC LIMIT ?""", uid, limit)
 
+    async def rating(self):
+        """Faqat oxirigacha ishlangan testlar: ko'p ishlagan yuqorida, teng bo'lsa o'rtacha natija bo'yicha."""
+        return await self.all("""SELECT u.id, u.full_name, u.grp, COUNT(a.id) n,
+            AVG(100.0*a.correct/a.total) avg, MAX(a.correct*a.points_per) best_pts, MAX(a.total*a.points_per) max_pts
+            FROM users u JOIN attempts a ON a.user_id=u.id AND a.status='finished'
+            GROUP BY u.id ORDER BY n DESC, avg DESC, u.full_name""")
+
     async def summary(self, uid):
         return await self.one("""SELECT COUNT(*) n, AVG(100.0*correct/answered) avg, MAX(100.0*correct/total) best
             FROM attempts WHERE user_id=? AND status IN ('finished','stopped') AND answered > 0""", uid)
